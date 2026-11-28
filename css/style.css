@@ -105,7 +105,9 @@ body {
     display: flex;
     min-height: 100vh;
     position: relative;
-    z-index: 1;
+    /* IMPORTANTE: sin z-index aqui. Un z-index crea un "stacking context" que dejaba
+       el sidebar (z-index 1000) ATRAPADO por debajo del overlay movil (z-index 999),
+       por eso el menu se veia borroso/oscuro y no se podia tocar. */
 }
 
 /* === SIDEBAR === */
@@ -1856,4 +1858,80 @@ body {
     color: var(--neon-cyan);
     transform: scale(1.15);
     box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+}
+
+/* =========================================================================================
+   AJUSTES MOVIL (v2.7)
+   ========================================================================================= */
+
+/* Evita scroll horizontal y desbordes en cualquier pantalla */
+html, body { max-width: 100%; overflow-x: hidden; }
+img, svg, canvas { max-width: 100%; }
+.main-content { min-width: 0; }
+.grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+
+@media (max-width: 768px) {
+    /* Sidebar: altura real en moviles (barra del navegador / Instagram) */
+    .sidebar {
+        height: 100vh;
+        height: 100dvh;
+        width: min(var(--sidebar-width), 85vw);
+        z-index: 1000;
+        -webkit-overflow-scrolling: touch;
+    }
+    .sidebar.open { box-shadow: 8px 0 40px rgba(0, 0, 0, 0.7); }
+    .mobile-overlay { z-index: 999; }
+    .mobile-toggle { z-index: 1100; top: 12px; left: 12px; }
+
+    /* Cabecera compacta */
+    .page-header { padding: 14px 16px 14px 64px; min-height: 64px; }
+    .page-title { font-size: 1rem; line-height: 1.3; }
+
+    /* Tarjetas y formularios */
+    .glass-card { padding: 20px; }
+    .glass-card:hover, .stat-card:hover, .service-card:hover, .contact-card:hover { transform: none; }
+    .grid-2, .grid-3, .grid-4 { gap: 16px; }
+    .form-group { margin-bottom: 16px; }
+    /* 16px evita el zoom automatico de iOS al enfocar un campo */
+    .form-input, .form-select, .form-textarea { font-size: 16px; padding: 13px 14px; }
+    .btn-lg { padding: 14px 20px; font-size: 1rem; width: 100%; }
+    .card-title { font-size: 1rem; }
+
+    /* Toasts: ocupan el ancho de pantalla */
+    .toast-container { top: 12px; right: 12px; left: 12px; }
+    .toast { min-width: 0; width: 100%; padding: 14px 16px; }
+
+    /* Dashboard */
+    .stat-card { padding: 18px; }
+    .chart-container { height: 260px; }
+    .panel-grid-visual { gap: 12px; }
+
+    /* Historial: tarjetas apiladas */
+    .history-card { flex-wrap: wrap; padding: 16px; }
+    .history-card .history-details { flex: 1 1 60%; min-width: 0; word-break: break-word; }
+    .history-card .history-date { width: 100%; white-space: normal; }
+    .history-actions { margin: 0; }
+
+    /* Modales a pantalla casi completa */
+    .modal-overlay { padding: 10px; align-items: flex-end; }
+    .modal-container { max-height: 92vh; max-height: 92dvh; border-radius: 20px 20px 12px 12px; }
+    .modal-body { padding: 18px; }
+    .modal-footer { flex-wrap: wrap; }
+    .modal-footer .btn { flex: 1 1 140px; }
+
+    /* Textos largos / timeline */
+    .timeline { padding-left: 32px; }
+    .mission-block { padding: 22px; }
+    .contact-card .contact-info { word-break: break-word; }
+}
+
+@media (max-width: 480px) {
+    .page-content { padding: 14px; }
+    .panel-grid-visual { grid-template-columns: repeat(2, 1fr); }
+    .panel-visual-item { padding: 12px 8px; }
+    .panel-visual-item .pv-kwh { font-size: 0.95rem; }
+    .stat-value { font-size: 1.35rem; }
+    .about-hero h2 { font-size: 1.3rem; }
+    .about-hero p { font-size: 0.95rem; }
+    .logo-text { font-size: 1.1rem; letter-spacing: 2px; }
 }
