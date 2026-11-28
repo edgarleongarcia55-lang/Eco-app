@@ -8,6 +8,31 @@
    ========================================================================================= */
 
 // =========================================================================================
+// CONFIGURACIÓN DE LA API (BACKEND PHP)
+// GitHub Pages / Netlify / Vercel SOLO sirven archivos estáticos: NO ejecutan PHP ni MySQL.
+// Si publicas el front en GitHub Pages, sube la carpeta /php a un hosting con PHP + MySQL
+// (InfinityFree, 000webhost, Hostinger, un VPS, etc.) y pon aquí su URL base, con barra final.
+// Ejemplo: const API_BASE = 'https://ecosolar.infinityfreeapp.com/';
+// Déjalo vacío ('') cuando uses XAMPP local (http://localhost/app-jone-edgar/).
+// =========================================================================================
+const API_BASE = '';
+
+function apiPath(path) {
+    return API_BASE + path;
+}
+
+// Mensaje claro según el tipo de fallo (en vez de siempre "Error de conexión")
+function showApiError(error) {
+    console.error('Error API:', error);
+    if (error instanceof SyntaxError) {
+        // El servidor respondió HTML (404/405) en vez de JSON: no hay PHP ejecutándose ahí
+        showToast('El servidor no tiene el backend PHP activo (¿estás en GitHub Pages?). Configura API_BASE en js/app.js.', 'error');
+    } else {
+        showToast('Error de conexión. Verifica que el servidor esté activo.', 'error');
+    }
+}
+
+// =========================================================================================
 // MÓDULO 1: NAVEGACIÓN REACTIVA ENTRE VISTAS (SPA)
 // Gestiona el cambio dinámico de secciones sin recargar la página del navegador
 // =========================================================================================
@@ -186,7 +211,7 @@ function initSolicitarForm() {
 
         try {
             // Paso 5.5: Ejecución de la transacción asíncrona mediante fetch() POST
-            const response = await fetch('php/solicitar_servicio.php', {
+            const response = await fetch(apiPath('php/solicitar_servicio.php'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
@@ -203,8 +228,7 @@ function initSolicitarForm() {
                 showToast(result.message || 'Error al enviar la solicitud.', 'error');
             }
         } catch (error) {
-            showToast('Error de conexión. Verifica que el servidor esté activo.', 'error');
-            console.error('Error:', error);
+            showApiError(error);
         } finally {
             // Paso 5.8: Ocultar indicador visual de carga
             showLoading(false);
@@ -249,7 +273,7 @@ function initSoporteForm() {
 
         try {
             // Paso 6.4: Enviar petición POST a la API de soporte
-            const response = await fetch('php/contacto_soporte.php', {
+            const response = await fetch(apiPath('php/contacto_soporte.php'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
@@ -265,8 +289,7 @@ function initSoporteForm() {
                 showToast(result.message || 'Error al enviar el mensaje.', 'error');
             }
         } catch (error) {
-            showToast('Error de conexión. Verifica que el servidor esté activo.', 'error');
-            console.error('Error:', error);
+            showApiError(error);
         } finally {
             showLoading(false);
         }
@@ -287,7 +310,7 @@ let productionChart, efficiencyChart, consumptionChart;
  */
 function loadDashboardData() {
     // Paso 7.1: Petición asíncrona GET a la API RESTful de dashboard
-    fetch('php/dashboard.php')
+    fetch(apiPath('php/dashboard.php'))
         .then(res => res.json())
         .then(data => {
             // Paso 7.2: Si la base de datos responde exitosamente, renderizar datos reales
@@ -633,7 +656,7 @@ function loadHistorial() {
     if (!container) return;
 
     // Petición asíncrona GET
-    fetch('php/historial.php')
+    fetch(apiPath('php/historial.php'))
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -1244,7 +1267,7 @@ function showEditModal(type, data) {
 
             try {
                 // Paso 9.4: Envío asíncrono con método HTTP PUT
-                const response = await fetch(apiUrl, {
+                const response = await fetch(apiPath(apiUrl), {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
@@ -1291,7 +1314,7 @@ function deleteServicio(id) {
             showLoading(true);
             try {
                 // Paso 9.6: Ejecución asíncrona de DELETE pasando el parámetro por Query String
-                const response = await fetch(`php/solicitar_servicio.php?id=${id}`, {
+                const response = await fetch(apiPath(`php/solicitar_servicio.php?id=${id}`), {
                     method: 'DELETE'
                 });
                 const resData = await response.json();
@@ -1326,7 +1349,7 @@ function deleteSoporte(id) {
         async () => {
             showLoading(true);
             try {
-                const response = await fetch(`php/contacto_soporte.php?id=${id}`, {
+                const response = await fetch(apiPath(`php/contacto_soporte.php?id=${id}`), {
                     method: 'DELETE'
                 });
                 const resData = await response.json();
